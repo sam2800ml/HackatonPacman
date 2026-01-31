@@ -1,2 +1,17 @@
-.claude
-__pycache__
+# System
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pkl
+
+# Outputs
+*.csv
+*.png
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Local configs
+.claude/settings.local.json
