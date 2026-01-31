@@ -1,0 +1,17 @@
+sede,tipo,accion,ahorro_kwh,prioridad
+Sogamoso,consumo_excesivo_laboratorio,Auditoría equipos + capacitación,2384.6640130932187,BAJA
+Duitama,consumo_excesivo_laboratorio,Auditoría equipos + capacitación,2328.4000366842865,BAJA
+Tunja,consumo_excesivo_laboratorio,Auditoría equipos + capacitación,995.0667902327489,BAJA
+Chiquinquirá,consumo_excesivo_laboratorio,Auditoría equipos + capacitación,624.4849146507984,BAJA
+Sogamoso,exceso_nocturno,Apagado automático nocturno (22:00-06:00),483.30497850099647,ALTA
+Sogamoso,exceso_fin_semana,Restricción operación fines de semana,309.62924933274314,MEDIA
+Duitama,exceso_fin_semana,Restricción operación fines de semana,297.75404828921677,MEDIA
+Duitama,exceso_nocturno,Apagado automático nocturno (22:00-06:00),293.5457125063641,ALTA
+Tunja,exceso_nocturno,Apagado automático nocturno (22:00-06:00),174.34489208972485,ALTA
+Sogamoso,exceso_festivo,Protocolo cierre en festivos,109.69436572023129,MEDIA
+Duitama,exceso_festivo,Protocolo cierre en festivos,99.23420266873133,MEDIA
+Tunja,exceso_fin_semana,Restricción operación fines de semana,92.82116842743444,MEDIA
+Chiquinquirá,exceso_nocturno,Apagado automático nocturno (22:00-06:00),83.85783792738968,ALTA
+Tunja,exceso_festivo,Protocolo cierre en festivos,57.267929695357914,MEDIA
+Chiquinquirá,exceso_fin_semana,Restricción operación fines de semana,41.56051361027503,MEDIA
+Chiquinquirá,exceso_festivo,Protocolo cierre en festivos,30.698068587002847,MEDIA

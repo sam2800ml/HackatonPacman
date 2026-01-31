@@ -1,0 +1,280 @@
+═══════════════════════════════════════════════════════════════════════════
+                  DIAGRAMA DE FLUJO DEL SISTEMA DE RETROALIMENTACIÓN
+                        Detección de Anomalías UPTC
+═══════════════════════════════════════════════════════════════════════════
+
+
+                           ┌────────────────────────┐
+                           │   DATOS DE CONSUMO     │
+                           │     UPTC (CSV)         │
+                           │   consumos_imputados   │
+                           └───────────┬────────────┘
+                                       │
+                                       │ Carga
+                                       ▼
+                           ┌────────────────────────┐
+                           │  PREPROCESAMIENTO      │
+                           │  - Features temporales │
+                           │  - Features contexto   │
+                           │  - Normalización       │
+                           └───────────┬────────────┘
+                                       │
+                ┌──────────────────────┴─────────────────────┐
+                │                                            │
+                ▼                                            ▼
+    ┌──────────────────────┐                   ┌─────────────────────┐
+    │  ISOLATION FOREST    │                   │  BASELINE           │
+    │  (No Supervisado)    │                   │  CONTEXTUAL         │
+    │                      │                   │  - Por sede         │
+    │  - contamination 3%  │                   │  - Por hora         │
+    │  - 150 estimators    │                   │  - Por contexto     │
+    │  - Score samples     │                   └─────────┬───────────┘
+    └──────────┬───────────┘                             │
+               │                                         │
+               ▼                                         ▼
+    ┌──────────────────────┐                   ┌─────────────────────┐
+    │  ANOMALÍAS CRUDAS    │                   │  CONSUMO ESPERADO   │
+    │  (~3% registros)     │                   │  + DESVIACIÓN       │
+    └──────────┬───────────┘                   └─────────┬───────────┘
+               │                                         │
+               └───────────────────┬─────────────────────┘
+                                   │
+                                   ▼
+                       ┌────────────────────────┐
+                       │  FILTROS CONTEXTUALES  │
+                       │  - Vacaciones          │
+                       │  - Fines de semana     │
+                       │  - Festivos            │
+                       │  - Baja ocupación      │
+                       └───────────┬────────────┘
+                                   │
+                                   ▼
+                       ┌────────────────────────┐
+                       │  ANOMALÍAS AJUSTADAS   │
+                       │  (Falsos positivos     │
+                       │   contextuales         │
+                       │   filtrados)           │
+                       └───────────┬────────────┘
+                                   │
+        ┌──────────────────────────┴───────────────────────────┐
+        │                                                       │
+        ▼                                                       ▼
+┌──────────────────┐                              ┌──────────────────────┐
+│  FILTRO POR MES  │                              │  TODAS LAS ANOMALÍAS │
+│                  │                              │  (Sin filtro)        │
+│  Usuario elige:  │                              └──────────────────────┘
+│  - Año           │
+│  - Mes           │
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│              CLASIFICACIÓN MANUAL DEL USUARIO                            │
+│                                                                          │
+│  Para cada anomalía mostrada:                                           │
+│  ┌────────────────────────────────────────────────────────────┐         │
+│  │  📍 Información detallada:                                 │         │
+│  │     • Fecha/hora, sede, consumo                            │         │
+│  │     • Desviación del baseline                              │         │
+│  │     • Contexto (vacaciones, festivos, etc.)                │         │
+│  │     • Ocupación, temperatura                               │         │
+│  └────────────────────────────────────────────────────────────┘         │
+│                                                                          │
+│  Usuario decide:  [s] Anomalía REAL  /  [n] Falso Positivo              │
+│                                                                          │
+└───────────────────────────────┬──────────────────────────────────────────┘
+                                │
+                                ▼
+                    ┌────────────────────────┐
+                    │  ALMACENAMIENTO        │
+                    │  clasificaciones_      │
+                    │  usuario.json          │
+                    │                        │
+                    │  {timestamp_sede: {    │
+                    │    es_anomalia_real,   │
+                    │    consumo,            │
+                    │    score,              │
+                    │    contexto,           │
+                    │    ...                 │
+                    │  }}                    │
+                    └───────────┬────────────┘
+                                │
+                                │ Acumulación
+                                │ (≥30 muestras)
+                                ▼
+                    ┌────────────────────────┐
+                    │  ENTRENAMIENTO         │
+                    │  MODELO SUPERVISADO    │
+                    │                        │
+                    │  Random Forest:        │
+                    │  - 100 estimators      │
+                    │  - max_depth=10        │
+                    │  - class_weight        │
+                    │    balanced            │
+                    │                        │
+                    │  Features: 17          │
+                    │  - Temporales (6)      │
+                    │  - Ambientales (2)     │
+                    │  - Contextuales (6)    │
+                    │  - Derivadas (2)       │
+                    │  - Score IF (1)        │
+                    └───────────┬────────────┘
+                                │
+                                ▼
+                    ┌────────────────────────┐
+                    │  MODELO ENTRENADO      │
+                    │  (RandomForest)        │
+                    │                        │
+                    │  Aprende:              │
+                    │  • Patrones de usuario │
+                    │  • Contextos válidos   │
+                    │  • Umbrales específicos│
+                    └───────────┬────────────┘
+                                │
+                                │
+                                ▼
+        ┌───────────────────────────────────────────────────┐
+        │            MODELO HÍBRIDO (COMBINACIÓN)           │
+        │                                                   │
+        │   ┌─────────────────┐      ┌──────────────────┐  │
+        │   │ Isolation Forest│      │  Random Forest   │  │
+        │   │   (Detección)   │  →   │  (Validación)    │  │
+        │   └─────────────────┘      └──────────────────┘  │
+        │                                                   │
+        │   Solo se mantienen anomalías que:               │
+        │   ✓ IF las detecta como anomalías                │
+        │   ✓ RF las clasifica como reales (prob > 0.5)    │
+        │                                                   │
+        └───────────────────────┬───────────────────────────┘
+                                │
+                                ▼
+                    ┌────────────────────────┐
+                    │  ANOMALÍAS REFINADAS   │
+                    │                        │
+                    │  Características:      │
+                    │  • Alta precisión      │
+                    │  • Bajos falsos +      │
+                    │  • Contextualizadas    │
+                    └───────────┬────────────┘
+                                │
+                ┌───────────────┴──────────────┐
+                │                              │
+                ▼                              ▼
+    ┌──────────────────────┐      ┌──────────────────────┐
+    │  REPORTES (CSV)      │      │  VISUALIZACIONES     │
+    │                      │      │  (PNG)               │
+    │  anomalias_          │      │                      │
+    │  refinadas.csv       │      │  • Timeline          │
+    │                      │      │  • Por sede          │
+    │  Columnas:           │      │  • Scores            │
+    │  - timestamp         │      │  • Estadísticas      │
+    │  - sede              │      │  • Mejoras modelo    │
+    │  - consumo           │      │                      │
+    │  - desviación        │      │  archivos:           │
+    │  - prob_anomalia     │      │  - mejoras_modelo    │
+    │  - contexto          │      │  - anomalias_        │
+    │  - ...               │      │    contextuales      │
+    └──────────────────────┘      └──────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+                            CICLO DE MEJORA CONTINUA
+═══════════════════════════════════════════════════════════════════════════
+
+    1. DETECCIÓN          2. CLASIFICACIÓN       3. APRENDIZAJE
+         INICIAL               MANUAL                  AUTO
+           │                     │                     │
+           ▼                     ▼                     ▼
+    ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+    │              │     │              │     │              │
+    │  Isolation   │ --> │   Usuario    │ --> │   Modelo     │
+    │   Forest     │     │  clasifica   │     │  aprende     │
+    │              │     │              │     │              │
+    └──────────────┘     └──────────────┘     └──────┬───────┘
+           ▲                                          │
+           │                                          │
+           │            4. REFINAMIENTO               │
+           │                AUTO                      │
+           │                                          ▼
+           │                                   ┌──────────────┐
+           │                                   │              │
+           └───────────────────────────────────│ Modelo RF    │
+                                               │ mejora IF    │
+                                               │              │
+                                               └──────────────┘
+
+═══════════════════════════════════════════════════════════════════════════
+                            FLUJO DE USUARIO TÍPICO
+═══════════════════════════════════════════════════════════════════════════
+
+PRIMERA SESIÓN:
+    1. Ejecutar: python inicio_rapido.py
+    2. Opción 1: Clasificar anomalías por mes
+    3. Ingresar año/mes a analizar
+    4. Clasificar 10-20 anomalías
+    5. Guardar clasificaciones (automático)
+
+SESIÓN 2-3:
+    6. Repetir clasificación para otros meses
+    7. Acumular 30+ clasificaciones
+    8. Entrenar modelo supervisado (Opción 3)
+    9. Revisar importancia de features
+
+SESIÓN 4+:
+    10. Aplicar modelo híbrido (Opción 4)
+    11. Generar reportes refinados
+    12. Visualizar mejoras
+    13. Continuar clasificando periódicamente
+
+MANTENIMIENTO:
+    • Clasificar 10-20 anomalías nuevas/semana
+    • Reentrenar modelo mensualmente
+    • Revisar métricas de precisión
+    • Ajustar umbrales si necesario
+
+
+═══════════════════════════════════════════════════════════════════════════
+                            ARCHIVOS DEL SISTEMA
+═══════════════════════════════════════════════════════════════════════════
+
+SCRIPTS:
+    02_deteccion_anomalias_MEJORADO_V2.py ......... Sistema base (IF)
+    03_clasificacion_retroalimentacion.py ......... Sistema retroalimentación
+    inicio_rapido.py ............................ Interfaz simplificada
+    ejemplo_uso_retroalimentacion.py ............ Ejemplos de uso
+
+DOCUMENTACIÓN:
+    README_RETROALIMENTACION.md ................. Documentación completa
+    RESUMEN_SISTEMA_RETROALIMENTACION.md ........ Resumen ejecutivo
+    DIAGRAMA_FLUJO_SISTEMA.txt .................. Este archivo
+
+DATOS (generados):
+    clasificaciones_usuario.json ................ Clasificaciones guardadas
+    anomalias_refinadas.csv ..................... Reporte de anomalías
+    mejoras_modelo.png .......................... Visualización mejoras
+    anomalias_contextuales.png .................. Visualización detecciones
+
+
+═══════════════════════════════════════════════════════════════════════════
+                        MÉTRICAS DE PERFORMANCE ESPERADAS
+═══════════════════════════════════════════════════════════════════════════
+
+ISOLATION FOREST (Base):
+    • Recall: ~95% (detecta casi todas las anomalías)
+    • Precision: ~60-70% (algunos falsos positivos)
+    • F1-Score: ~70-80%
+
+MODELO HÍBRIDO (Con retroalimentación):
+    • Recall: ~85% (pierde algunas para evitar FP)
+    • Precision: ~85-95% (mucho menos FP)
+    • F1-Score: ~85-90%
+
+MEJORA TÍPICA:
+    • Reducción de falsos positivos: 30-50%
+    • Mejora en precisión: +15-25 puntos porcentuales
+    • Tiempo de revisión manual: -40% (menos FP que revisar)
+
+
+═══════════════════════════════════════════════════════════════════════════
+                            FIN DEL DIAGRAMA
+═══════════════════════════════════════════════════════════════════════════

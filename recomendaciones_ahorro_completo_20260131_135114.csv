@@ -1,0 +1,17 @@
+sede,contexto,recomendacion,ahorro_potencial_kwh,casos,prioridad
+Duitama,Horario_Normal,Revisar uso de equipos en horario normal (posibles equipos defectuosos o mal uso),812.5551732299946,76.0,ALTA
+Sogamoso,Horario_Normal,Revisar uso de equipos en horario normal (posibles equipos defectuosos o mal uso),642.117764865699,60.0,ALTA
+Tunja,Horario_Normal,Revisar uso de equipos en horario normal (posibles equipos defectuosos o mal uso),369.91444239699354,73.0,ALTA
+Chiquinquirá,Horario_Normal,Revisar uso de equipos en horario normal (posibles equipos defectuosos o mal uso),124.87451163284265,68.0,ALTA
+Duitama,Horario_Nocturno,Implementar apagado automático de equipos en horario nocturno (22:00-05:00),196.73460953404808,27.0,BAJA
+Duitama,Festivo,Establecer protocolo de reducción energética en días festivos,26.973600881276,13.0,BAJA
+Sogamoso,Festivo,Establecer protocolo de reducción energética en días festivos,15.525791037133201,8.0,BAJA
+Tunja,Festivo,Establecer protocolo de reducción energética en días festivos,12.877481558673447,11.0,BAJA
+Chiquinquirá,Festivo,Establecer protocolo de reducción energética en días festivos,2.813621999697476,9.0,BAJA
+Sogamoso,Fin_de_Semana,Revisar y optimizar consumo en fines de semana (solo equipos esenciales),354.4818136542458,41.0,MEDIA
+Duitama,Fin_de_Semana,Revisar y optimizar consumo en fines de semana (solo equipos esenciales),287.9967609728787,41.0,MEDIA
+Sogamoso,Horario_Nocturno,Implementar apagado automático de equipos en horario nocturno (22:00-05:00),268.12317099529986,33.0,MEDIA
+Tunja,Fin_de_Semana,Revisar y optimizar consumo en fines de semana (solo equipos esenciales),117.16711012801537,39.0,MEDIA
+Tunja,Horario_Nocturno,Implementar apagado automático de equipos en horario nocturno (22:00-05:00),93.79481395913994,32.0,MEDIA
+Chiquinquirá,Fin_de_Semana,Revisar y optimizar consumo en fines de semana (solo equipos esenciales),55.360143865305815,42.0,MEDIA
+Chiquinquirá,Horario_Nocturno,Implementar apagado automático de equipos en horario nocturno (22:00-05:00),39.982007548303656,33.0,MEDIA

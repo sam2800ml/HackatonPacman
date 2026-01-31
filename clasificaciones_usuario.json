@@ -1,0 +1,12 @@
+{
+  "2025-01-04 00:00:00_Duitama": {
+    "timestamp": "2025-01-04 00:00:00",
+    "sede": "Duitama",
+    "energia_kwh": 26.01784633288494,
+    "consumo_esperado": 4.8469999999999995,
+    "anomalia_score": 0.6500485711052102,
+    "es_anomalia_real": true,
+    "fecha_clasificacion": "2026-01-31 09:43:21.069067",
+    "contexto": "Vacaciones | Fin de semana | Ocup: 4%"
+  }
+}
